@@ -292,17 +292,28 @@ class _RatingRow extends StatelessWidget {
     final theme = Theme.of(context);
     return Row(
       children: [
-        Icon(Icons.star, size: 13, color: Colors.amber, fill: 1),
-        const SizedBox(width: 3),
-        Text(product.rating.toStringAsFixed(1), style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600)),
-        const SizedBox(width: 4),
-        Expanded(
-          child: Text(
-            '(${_formatCount(product.reviewsCount)})',
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant, fontSize: 11),
-            overflow: TextOverflow.ellipsis,
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+          decoration: BoxDecoration(
+            color: Colors.green.shade700,
+            borderRadius: BorderRadius.circular(3),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(product.rating.toStringAsFixed(1), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 11)),
+              const SizedBox(width: 2),
+              Icon(Icons.star, size: 10, color: Colors.white, fill: 0),
+            ],
           ),
         ),
+        const SizedBox(width: 4),
+        Text(
+          '(${_formatCount(product.reviewsCount)})',
+          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant, fontSize: 11),
+          overflow: TextOverflow.ellipsis,
+        ),
+        const Spacer(),
       ],
     );
   }

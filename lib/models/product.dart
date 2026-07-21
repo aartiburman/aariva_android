@@ -4,6 +4,7 @@ class ProductVariant {
   final List<String> sizes;
   final double price;
   final double originalPrice;
+  final List<String> images;
 
   ProductVariant({
     required this.id,
@@ -11,6 +12,7 @@ class ProductVariant {
     this.sizes = const [],
     this.price = 0,
     this.originalPrice = 0,
+    this.images = const [],
   });
 }
 

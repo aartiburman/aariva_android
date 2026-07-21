@@ -1,4 +1,4 @@
-# aariva_app
+# aariva_android
 
 A new Flutter project.
 

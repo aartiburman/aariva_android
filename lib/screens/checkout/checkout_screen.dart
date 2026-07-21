@@ -6,6 +6,7 @@ import '../../providers/shipping_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../models/address.dart';
 import '../../models/cart_item.dart';
+import '../../services/product_service.dart';
 import '../../utils/helpers.dart';
 import '../../screens/app_shell.dart';
 
@@ -22,6 +23,10 @@ class CheckoutScreen extends StatefulWidget {
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
   bool _isPlacing = false;
+  final _couponController = TextEditingController();
+  String? _appliedCouponCode;
+  double _couponDiscount = 0;
+  bool _isApplyingCoupon = false;
 
   List<CartItem> get _cartItems {
     if (widget.buyNowItem != null) return [widget.buyNowItem!];
@@ -30,7 +35,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   double get _subtotal => _cartItems.fold(0.0, (sum, item) => sum + item.totalPrice);
   double get _shipping => _subtotal > 100 ? 0 : 9.99;
-  double get _total => _subtotal + _shipping;
+  double get _total => (_subtotal + _shipping - _couponDiscount).clamp(0, double.infinity);
 
   Future<void> _placeOrder(Address address) async {
     setState(() => _isPlacing = true);
@@ -68,6 +73,60 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         ),
       );
     }
+  }
+
+  @override
+  void dispose() {
+    _couponController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _applyCoupon() async {
+    final code = _couponController.text.trim();
+    if (code.isEmpty) return;
+    setState(() => _isApplyingCoupon = true);
+    try {
+      final userId = context.read<AuthProvider>().userId ?? '';
+      final ip = '0.0.0.0';
+      final response = await ProductService().applyCoupon(userId, code, ip);
+      final discount = (response['discount'] as num?)?.toDouble() ??
+          (response['data'] is Map ? (response['data'] as Map)['discount'] as num? : null)?.toDouble() ??
+          0;
+      if (discount > 0) {
+        setState(() {
+          _appliedCouponCode = code;
+          _couponDiscount = discount;
+          _couponController.clear();
+          _isApplyingCoupon = false;
+        });
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Coupon applied! You saved ${formatCurrency(discount)}'), behavior: SnackBarBehavior.floating),
+          );
+        }
+      } else {
+        setState(() => _isApplyingCoupon = false);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Invalid or expired coupon'), behavior: SnackBarBehavior.floating),
+          );
+        }
+      }
+    } catch (e) {
+      setState(() => _isApplyingCoupon = false);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to apply coupon: $e'), behavior: SnackBarBehavior.floating),
+        );
+      }
+    }
+  }
+
+  void _removeCoupon() {
+    setState(() {
+      _appliedCouponCode = null;
+      _couponDiscount = 0;
+    });
   }
 
   void _openAddressPicker() {
@@ -159,6 +218,71 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               trailing: Icon(Icons.check_circle, color: colorScheme.primary),
             ),
           ),
+          // Note: Add more payment methods (eWallet, Card) via API when available.
+          // API: GET /get-payment-methods
+          // Expected response: { "data": [{"id": "cod", "name": "Cash on Delivery"}, {"id": "esewa", "name": "eSewa"}] }
+          const SizedBox(height: 24),
+          Text('Apply Coupon', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 12),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: _appliedCouponCode != null
+                  ? Row(
+                      children: [
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Icon(Icons.check_circle, color: Colors.green, size: 20),
+                              const SizedBox(width: 8),
+                              Text(_appliedCouponCode!, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+                              const SizedBox(width: 8),
+                              Text('(${formatCurrency(_couponDiscount)} off)', style: TextStyle(fontSize: 12, color: Colors.green)),
+                            ],
+                          ),
+                        ),
+                        TextButton.icon(
+                          onPressed: _removeCoupon,
+                          icon: const Icon(Icons.close, size: 18),
+                          label: const Text('Remove'),
+                          style: TextButton.styleFrom(foregroundColor: colorScheme.error),
+                        ),
+                      ],
+                    )
+                  : Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _couponController,
+                            decoration: const InputDecoration(
+                              hintText: 'Enter coupon code',
+                              border: OutlineInputBorder(),
+                              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                              isDense: true,
+                            ),
+                            textCapitalization: TextCapitalization.characters,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        FilledButton(
+                          onPressed: _isApplyingCoupon ? null : _applyCoupon,
+                          child: _isApplyingCoupon
+                              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                              : const Text('Apply'),
+                        ),
+                      ],
+                    ),
+            ),
+          ),
+          if (_appliedCouponCode != null) ...[
+            const SizedBox(height: 8),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: _CheckoutRow(label: 'Coupon Discount', amount: -_couponDiscount, theme: theme),
+              ),
+            ),
+          ],
           const SizedBox(height: 24),
           Text('Order Summary', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:aariva_app/main.dart';
+import 'package:aariva_android/main.dart';
 
 void main() {
   testWidgets('Login screen smoke test', (WidgetTester tester) async {

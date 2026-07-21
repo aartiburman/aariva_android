@@ -48,29 +48,28 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(24),
-                  child: Image.asset(
-                    'assets/images/logo-dark.png',
-                    width: 88,
-                    height: 88,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => Container(
-                      width: 88,
-                      height: 88,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(24),
-                        gradient: LinearGradient(
-                          colors: [colorScheme.primary, colorScheme.tertiary],
-                        ),
-                      ),
-                      child: Icon(Icons.shopping_bag_rounded, size: 48, color: Colors.white),
+                Container(
+                  width: 88,
+                  height: 88,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(24),
+                    gradient: LinearGradient(
+                      colors: [colorScheme.primary, colorScheme.primary.withAlpha(180)],
                     ),
+                    boxShadow: [
+                      BoxShadow(color: colorScheme.primary.withAlpha(60), blurRadius: 20, offset: const Offset(0, 8)),
+                    ],
                   ),
+                  child: const Icon(Icons.shopping_bag_rounded, size: 44, color: Colors.white),
                 ),
-               const SizedBox(height: 6),
+                const SizedBox(height: 24),
                 Text(
-                  'Sign in to your account',
+                  'Welcome Back',
+                  style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Sign in to continue shopping',
                   style: theme.textTheme.bodyLarge?.copyWith(color: colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: 36),
@@ -83,8 +82,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
                         validator: (v) {
-                          if (v == null || v.isEmpty) return 'Please enter your email';
-                          if (!v.contains('@')) return 'Please enter a valid email';
+                          if (v == null || v.isEmpty) return 'Enter your email';
+                          if (!v.contains('@')) return 'Enter a valid email';
                           return null;
                         },
                         decoration: const InputDecoration(
@@ -92,14 +91,14 @@ class _LoginScreenState extends State<LoginScreen> {
                           prefixIcon: Icon(Icons.email_outlined),
                         ),
                       ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 16),
                       TextFormField(
                         controller: _passwordController,
                         obscureText: _obscurePassword,
                         textInputAction: TextInputAction.done,
                         onFieldSubmitted: (_) => _onSignIn(),
                         validator: (v) {
-                          if (v == null || v.isEmpty) return 'Please enter your password';
+                          if (v == null || v.isEmpty) return 'Enter your password';
                           if (v.length < 6) return 'Password must be at least 6 characters';
                           return null;
                         },
@@ -127,14 +126,22 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: FilledButton(
                           onPressed: auth.isLoading ? null : _onSignIn,
                           child: auth.isLoading
-                              ? SizedBox(
-                                  width: 24,
-                                  height: 24,
-                                  child: CircularProgressIndicator(strokeWidth: 2.5, color: colorScheme.onPrimary),
-                                )
+                              ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
                               : const Text('Sign In', style: TextStyle(fontSize: 16)),
                         ),
                       ),
+                      if (auth.error != null) ...[
+                        const SizedBox(height: 12),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: colorScheme.errorContainer,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(auth.error!, style: TextStyle(color: colorScheme.onErrorContainer, fontSize: 13)),
+                        ),
+                      ],
                     ],
                   ),
                 ),

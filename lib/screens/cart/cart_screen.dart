@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/cart_provider.dart';
 import '../../widgets/cart_item_widget.dart';
+import '../../widgets/skeleton.dart';
 import '../../utils/helpers.dart';
 import '../checkout/checkout_screen.dart';
 
@@ -17,6 +18,17 @@ class CartScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Cart')),
       body: Consumer<CartProvider>(
         builder: (context, cart, _) {
+          if (cart.isLoading && cart.items.isEmpty) {
+            return ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: 3,
+              itemBuilder: (_, __) => const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: ProductCardSkeleton(),
+              ),
+            );
+          }
+
           if (cart.items.isEmpty) {
             return Center(
               child: Column(

@@ -135,18 +135,26 @@ class OrderProvider extends ChangeNotifier {
     }
   }
 
-  void cancelOrder(String orderId) {
-    final index = _orders.indexWhere((o) => o.id == orderId);
-    if (index != -1) {
-      _orders[index] = Order(
-        id: _orders[index].id,
-        items: _orders[index].items,
-        totalAmount: _orders[index].totalAmount,
-        status: OrderStatus.cancelled,
-        date: _orders[index].date,
-        shippingAddress: _orders[index].shippingAddress,
-      );
+  Future<bool> cancelOrder(String orderId) async {
+    try {
+      await _orderService.cancelOrder(_userId!, orderId);
+      final index = _orders.indexWhere((o) => o.id == orderId);
+      if (index != -1) {
+        _orders[index] = Order(
+          id: _orders[index].id,
+          items: _orders[index].items,
+          totalAmount: _orders[index].totalAmount,
+          status: OrderStatus.cancelled,
+          date: _orders[index].date,
+          shippingAddress: _orders[index].shippingAddress,
+        );
+        notifyListeners();
+      }
+      return true;
+    } catch (e) {
+      _error = e.toString();
       notifyListeners();
+      return false;
     }
   }
 }

@@ -111,6 +111,18 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void updateUser({String? name, String? email, String? phone}) {
+    if (_user == null) return;
+    _user = User(
+      id: _user!.id,
+      name: name ?? _user!.name,
+      email: email ?? _user!.email,
+      phone: phone ?? _user!.phone,
+      avatar: _user!.avatar,
+    );
+    notifyListeners();
+  }
+
   Future<void> checkAuth() async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('auth_token');

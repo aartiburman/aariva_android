@@ -16,6 +16,7 @@ class _SignupScreenState extends State<SignupScreen> {
   final _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool _obscurePassword = true;
+  bool _agreeTerms = false;
 
   @override
   void dispose() {
@@ -27,13 +28,18 @@ class _SignupScreenState extends State<SignupScreen> {
   }
 
   Future<void> _onSignup() async {
-    if (_formKey.currentState!.validate()) {
-      await context.read<AuthProvider>().signup(
-            _nameController.text.trim(),
-            _emailController.text.trim(),
-            _passwordController.text,
-          );
+    if (!_formKey.currentState!.validate()) return;
+    if (!_agreeTerms) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please agree to terms & conditions'), behavior: SnackBarBehavior.floating),
+      );
+      return;
     }
+    await context.read<AuthProvider>().signup(
+          _nameController.text.trim(),
+          _emailController.text.trim(),
+          _passwordController.text,
+        );
   }
 
   @override
@@ -124,21 +130,49 @@ class _SignupScreenState extends State<SignupScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        SizedBox(
+                          height: 24,
+                          width: 24,
+                          child: Checkbox(
+                            value: _agreeTerms,
+                            onChanged: (v) => setState(() => _agreeTerms = v ?? false),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'I agree to Terms & Conditions and Privacy Policy',
+                            style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
                     SizedBox(
                       width: double.infinity,
                       height: 52,
                       child: FilledButton(
                         onPressed: auth.isLoading ? null : _onSignup,
                         child: auth.isLoading
-                            ? SizedBox(
-                                width: 24,
-                                height: 24,
-                                child: CircularProgressIndicator(strokeWidth: 2.5, color: colorScheme.onPrimary),
-                              )
+                            ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
                             : const Text('Create Account', style: TextStyle(fontSize: 16)),
                       ),
                     ),
+                    if (auth.error != null) ...[
+                      const SizedBox(height: 12),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: colorScheme.errorContainer,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(auth.error!, style: TextStyle(color: colorScheme.onErrorContainer, fontSize: 13)),
+                      ),
+                    ],
                   ],
                 ),
               ),

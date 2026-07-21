@@ -1,6 +1,6 @@
 {
-    "name": "aariva_app",
-    "short_name": "aariva_app",
+    "name": "aariva_android",
+    "short_name": "aariva_android",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

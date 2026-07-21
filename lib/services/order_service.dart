@@ -41,6 +41,11 @@ class OrderService {
     return response;
   }
 
+  Future<Map<String, dynamic>> cancelOrder(String userId, String orderId) async {
+    final response = await _api.post('/cancel-order', body: {'user_id': userId, 'order_id': orderId});
+    return response;
+  }
+
   String? _str(dynamic v) => v is String ? v : null;
 
   Order _parseOrder(Map<String, dynamic> json) {

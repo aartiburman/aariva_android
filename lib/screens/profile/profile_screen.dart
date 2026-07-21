@@ -3,12 +3,23 @@ import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/order_provider.dart';
 import '../../providers/wishlist_provider.dart';
+import '../../providers/shipping_provider.dart';
 import '../../providers/menu_provider.dart';
+import '../../services/content_service.dart';
 import '../auth/signup_screen.dart';
 import '../more/my_orders_screen.dart';
 import '../more/settings_screen.dart';
 import '../more/addresses_screen.dart';
+import '../more/faq_screen.dart';
+import '../more/blog_screen.dart';
+import '../more/my_tickets_screen.dart';
 import '../wishlist/wishlist_screen.dart';
+import 'my_reviews_screen.dart';
+import 'wallet_screen.dart';
+import 'my_refunds_screen.dart';
+import 'my_cards_screen.dart';
+import 'edit_profile_screen.dart';
+import 'change_password_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -20,6 +31,7 @@ class ProfileScreen extends StatelessWidget {
     final auth = context.watch<AuthProvider>();
     final orders = context.watch<OrderProvider>();
     final wishlist = context.watch<WishlistProvider>();
+    final shipping = context.watch<ShippingProvider>();
 
     if (!auth.isLoggedIn) {
       return Scaffold(
@@ -66,7 +78,7 @@ class ProfileScreen extends StatelessWidget {
               subtitle: Text(auth.user!.email),
               trailing: IconButton(
                 icon: const Icon(Icons.edit_outlined),
-                onPressed: () {},
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const EditProfileScreen())),
               ),
             ),
           ),
@@ -75,7 +87,7 @@ class ProfileScreen extends StatelessWidget {
             children: [
               Expanded(child: _StatCard(label: 'Orders', value: '${orders.orders.length}', icon: Icons.receipt_long, colorScheme: colorScheme)),
               Expanded(child: _StatCard(label: 'Wishlist', value: '${wishlist.itemCount}', icon: Icons.favorite, colorScheme: colorScheme)),
-              Expanded(child: _StatCard(label: 'Addresses', value: '1', icon: Icons.location_on, colorScheme: colorScheme)),
+              Expanded(child: _StatCard(label: 'Addresses', value: '${shipping.addresses.length}', icon: Icons.location_on, colorScheme: colorScheme)),
             ],
           ),
           const SizedBox(height: 24),
@@ -87,6 +99,11 @@ class ProfileScreen extends StatelessWidget {
                 _ProfileTile(icon: Icons.receipt_long_outlined, title: 'My Orders', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyOrdersScreen()))),
                 _ProfileTile(icon: Icons.favorite_outline, title: 'Wishlist', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WishlistScreen()))),
                 _ProfileTile(icon: Icons.location_on_outlined, title: 'Addresses', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AddressesScreen()))),
+                const Divider(height: 1, indent: 16, endIndent: 16),
+                _ProfileTile(icon: Icons.account_balance_wallet_outlined, title: 'Wallet', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WalletScreen()))),
+                _ProfileTile(icon: Icons.star_outline, title: 'My Reviews', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyReviewsScreen()))),
+                _ProfileTile(icon: Icons.credit_card_outlined, title: 'My Cards', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyCardsScreen()))),
+                _ProfileTile(icon: Icons.replay_outlined, title: 'My Refunds', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyRefundsScreen()))),
               ],
             ),
           ),
@@ -97,7 +114,8 @@ class ProfileScreen extends StatelessWidget {
             child: Column(
               children: [
                 _ProfileTile(icon: Icons.settings_outlined, title: 'Settings', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen()))),
-                _ProfileTile(icon: Icons.info_outline, title: 'About', onTap: () {}),
+                _ProfileTile(icon: Icons.lock_outlined, title: 'Change Password', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ChangePasswordScreen()))),
+                _ProfileTile(icon: Icons.info_outline, title: 'About', onTap: () => _showAbout(context)),
                 _ProfileTile(
                   icon: Icons.logout,
                   title: 'Sign Out',
@@ -122,22 +140,67 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 24),
           Text('More', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
+          Card(
+            child: Column(
+              children: [
+                _ProfileTile(icon: Icons.quiz_outlined, title: 'FAQ', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const FaqScreen()))),
+                _ProfileTile(icon: Icons.article_outlined, title: 'Blog', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BlogScreen()))),
+                _ProfileTile(icon: Icons.support_agent_outlined, title: 'Support Tickets', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyTicketsScreen()))),
+              ],
+            ),
+          ),
           Consumer<MenuProvider>(
             builder: (context, menuProvider, _) {
               if (menuProvider.menuItems.isEmpty) return const SizedBox.shrink();
-              return Card(
-                child: Column(
-                  children: menuProvider.menuItems.map((item) => _ProfileTile(
-                    icon: _iconForMenu(item.icon ?? ''),
-                    title: item.title,
-                    onTap: () {},
-                  )).toList(),
-                ),
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 24),
+                  Text('Quick Links', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  Card(
+                    child: Column(
+                      children: menuProvider.menuItems.map((item) => _ProfileTile(
+                        icon: _iconForMenu(item.icon ?? ''),
+                        title: item.title,
+                        onTap: () {},
+                      )).toList(),
+                    ),
+                  ),
+                ],
               );
             },
           ),
         ],
       ),
+    );
+  }
+}
+
+Future<void> _showAbout(BuildContext context) async {
+  showDialog(
+    context: context,
+    builder: (ctx) => const Center(child: CircularProgressIndicator()),
+    barrierDismissible: false,
+  );
+  try {
+    final data = await ContentService().getAboutUs();
+    final content = data['data'] is Map ? (data['data'] as Map)['content']?.toString() ?? (data['data'] as Map)['description']?.toString() ?? '' : data['content']?.toString() ?? data['description']?.toString() ?? 'About Aariva';
+    if (!context.mounted) return;
+    Navigator.of(context).pop();
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('About'),
+        content: SingleChildScrollView(child: Text(content, style: Theme.of(ctx).textTheme.bodyMedium)),
+        actions: [TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Close'))],
+      ),
+    );
+  } catch (_) {
+    if (!context.mounted) return;
+    Navigator.of(context).pop();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Could not load about info'), behavior: SnackBarBehavior.floating),
     );
   }
 }

@@ -73,12 +73,18 @@ class WishlistProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void toggleWishlist(Product product) {
+  void toggleWishlist(Product product, {String? userId}) {
     final exists = _items.any((item) => item.id == product.id);
     if (exists) {
       _items.removeWhere((item) => item.id == product.id);
+      if (userId != null) {
+        _wishlistService.addToWishlist(productId: product.id, userId: userId, qty: 0).catchError((_) {});
+      }
     } else {
       _items.insert(0, product);
+      if (userId != null) {
+        _wishlistService.addToWishlist(productId: product.id, userId: userId).catchError((_) {});
+      }
     }
     notifyListeners();
   }

@@ -133,12 +133,23 @@ class ProductService {
       if (variants.isEmpty) return [];
       return variants.map((v) {
         final variantSizes = (v['size'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [];
+        List<String> extractVariantImages() {
+          final urls = <String>[];
+          final rawImages = v['images'];
+          if (rawImages is List) {
+            urls.addAll(rawImages.map((e) => e is String ? e : (e is Map && e['url'] is String ? e['url'] as String : '')).where((s) => s.isNotEmpty));
+          }
+          final singleImage = v['image'];
+          if (singleImage is String && singleImage.isNotEmpty) urls.add(singleImage);
+          return urls;
+        }
         return ProductVariant(
           id: v['id']?.toString() ?? '',
           color: (v['color'] is String) ? v['color'] as String : null,
           sizes: variantSizes,
           price: parsePrice('price'),
           originalPrice: parsePrice('original_price'),
+          images: extractVariantImages(),
         );
       }).toList();
     }
