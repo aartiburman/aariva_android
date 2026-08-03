@@ -11,6 +11,7 @@ import '../providers/menu_provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/order_provider.dart';
 import '../providers/shipping_provider.dart';
+import '../providers/attendance_provider.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -34,6 +35,10 @@ class _AppShellState extends State<AppShell> {
         context.read<ShippingProvider>().setUserId(userId);
         context.read<CartProvider>().fetchCart();
         context.read<ShippingProvider>().fetchAddresses();
+      }
+      final employeeId = auth.employeeId;
+      if (employeeId != null && employeeId.isNotEmpty) {
+        context.read<AttendanceProvider>().setEmployeeId(employeeId);
       }
       context.read<MenuProvider>().fetchMenu();
     });

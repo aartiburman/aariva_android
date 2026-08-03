@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 class CategoryChip extends StatelessWidget {
   final String label;
   final IconData icon;
+  final String? imageUrl;
   final bool isSelected;
   final VoidCallback onTap;
 
@@ -10,6 +11,7 @@ class CategoryChip extends StatelessWidget {
     super.key,
     required this.label,
     required this.icon,
+    this.imageUrl,
     this.isSelected = false,
     required this.onTap,
   });
@@ -24,7 +26,12 @@ class CategoryChip extends StatelessWidget {
         label: Text(label),
         selected: isSelected,
         onSelected: (_) => onTap(),
-        avatar: Icon(icon, size: 18),
+        avatar: imageUrl != null && imageUrl!.isNotEmpty
+            ? ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: Image.network(imageUrl!, width: 18, height: 18, fit: BoxFit.cover, errorBuilder: (_, _, _) => Icon(icon, size: 18)),
+              )
+            : Icon(icon, size: 18),
         showCheckmark: false,
         selectedColor: colorScheme.primaryContainer,
         labelStyle: TextStyle(

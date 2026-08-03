@@ -1,14 +1,17 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 
 class BannerCarousel extends StatefulWidget {
   final List<Map<String, dynamic>> banners;
   final double height;
+  final Duration autoScrollInterval;
   final VoidCallback? onTap;
 
   const BannerCarousel({
     super.key,
     required this.banners,
     this.height = 150,
+    this.autoScrollInterval = const Duration(seconds: 4),
     this.onTap,
   });
 
@@ -19,17 +22,38 @@ class BannerCarousel extends StatefulWidget {
 class _BannerCarouselState extends State<BannerCarousel> {
   late final PageController _controller;
   int _current = 0;
+  Timer? _timer;
 
   @override
   void initState() {
     super.initState();
     _controller = PageController(viewportFraction: 0.88);
+    _startAutoScroll();
+  }
+
+  @override
+  void didUpdateWidget(BannerCarousel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.banners.length != widget.banners.length) {
+      _timer?.cancel();
+      _startAutoScroll();
+    }
   }
 
   @override
   void dispose() {
+    _timer?.cancel();
     _controller.dispose();
     super.dispose();
+  }
+
+  void _startAutoScroll() {
+    if (widget.banners.length < 2) return;
+    _timer = Timer.periodic(widget.autoScrollInterval, (_) {
+      if (!mounted) return;
+      final next = (_current + 1) % widget.banners.length;
+      _controller.animateToPage(next, duration: const Duration(milliseconds: 400), curve: Curves.easeInOut);
+    });
   }
 
   String _bannerImage(Map<String, dynamic> banner) {

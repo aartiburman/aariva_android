@@ -8,7 +8,6 @@ class ProductCard extends StatelessWidget {
   final bool isInWishlist;
   final VoidCallback? onTap;
   final VoidCallback? onWishlistTap;
-  final VoidCallback? onAddToCart;
   final bool isHorizontal;
   final bool showRemoveButton;
 
@@ -18,7 +17,6 @@ class ProductCard extends StatelessWidget {
     this.isInWishlist = false,
     this.onTap,
     this.onWishlistTap,
-    this.onAddToCart,
     this.isHorizontal = false,
     this.showRemoveButton = false,
   });
@@ -142,45 +140,26 @@ class ProductCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     _RatingRow(product: product),
                     const Spacer(),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                formatCurrency(product.price, currency: product.currency),
-                                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold, color: colorScheme.primary),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              if (hasDiscount)
-                                Text(
-                                  formatCurrency(product.originalPrice, currency: product.currency),
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    decoration: TextDecoration.lineThrough,
-                                    color: colorScheme.onSurfaceVariant,
-                                    fontSize: 11,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                            ],
-                          ),
+                        Text(
+                          formatCurrency(product.price, currency: product.currency),
+                          style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold, color: colorScheme.primary),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        InkWell(
-                          onTap: onAddToCart ?? onTap,
-                          borderRadius: BorderRadius.circular(8),
-                          child: Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              color: colorScheme.primary,
-                              borderRadius: BorderRadius.circular(8),
+                        if (hasDiscount)
+                          Text(
+                            formatCurrency(product.originalPrice, currency: product.currency),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              decoration: TextDecoration.lineThrough,
+                              color: colorScheme.onSurfaceVariant,
+                              fontSize: 11,
                             ),
-                            child: Icon(Icons.add_shopping_cart, size: 16, color: colorScheme.onPrimary),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                        ),
                       ],
                     ),
                     if (showRemoveButton) ...[

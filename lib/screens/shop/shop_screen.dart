@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/product_provider.dart';
 import '../../providers/category_provider.dart';
-import '../../providers/cart_provider.dart';
 import '../../providers/wishlist_provider.dart';
 import '../../models/product.dart';
 import '../../widgets/product_card.dart';
 import '../../widgets/category_chip.dart';
 import '../../utils/helpers.dart';
-import '../cart/cart_screen.dart';
 import '../../widgets/skeleton.dart';
 import 'product_detail_screen.dart';
 
@@ -208,6 +206,7 @@ class _ShopScreenState extends State<ShopScreen> {
                 return CategoryChip(
                   label: category.name,
                   icon: Icons.label_outline,
+                  imageUrl: category.image,
                   isSelected: productProvider.selectedCategory?.id == category.id,
                   onTap: () {
                     productProvider.setCategory(category);
@@ -313,32 +312,6 @@ class _ShopScreenState extends State<ShopScreen> {
             builder: (_) => ProductDetailScreen(product: product),
           )),
           onWishlistTap: () => wishlistProvider.toggleWishlist(product),
-          onAddToCart: () {
-            context.read<CartProvider>().addItem(product);
-            ScaffoldMessenger.of(context).clearSnackBars();
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Row(
-                  children: [
-                    Expanded(child: Text('${product.name} added to cart')),
-                    IconButton(
-                      icon: const Icon(Icons.close, color: Colors.white, size: 18),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                      tooltip: 'Close',
-                      onPressed: () => ScaffoldMessenger.of(context).hideCurrentSnackBar(),
-                    ),
-                  ],
-                ),
-                behavior: SnackBarBehavior.floating,
-                duration: const Duration(seconds: 2),
-                action: SnackBarAction(
-                  label: 'View Cart',
-                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CartScreen())),
-                ),
-              ),
-            );
-          },
         );
       },
     );

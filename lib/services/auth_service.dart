@@ -13,7 +13,7 @@ class AuthService {
     return response;
   }
 
-  Future<Map<String, dynamic>> signup(String name, String emailOrPhone, String password, {String deviceToken = '', String deviceType = 'android', String referralCode = ''}) async {
+  Future<Map<String, dynamic>> signup(String name, String emailOrPhone, String password, {String deviceToken = '', String deviceType = 'android', String referralCode = '', String lang = 'en'}) async {
     final response = await _api.post('/signup', body: {
       'name': name,
       'email_or_phone': emailOrPhone,
@@ -21,6 +21,7 @@ class AuthService {
       'device_token': deviceToken,
       'device_type': deviceType,
       if (referralCode.isNotEmpty) 'referral_code': referralCode,
+      'lang': lang,
     });
     return response;
   }

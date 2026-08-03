@@ -11,6 +11,7 @@ import 'providers/company_provider.dart';
 import 'providers/category_provider.dart';
 import 'providers/menu_provider.dart';
 import 'providers/shipping_provider.dart';
+import 'providers/attendance_provider.dart';
 import 'screens/login_screen.dart';
 import 'screens/app_shell.dart';
 import 'screens/more/addresses_screen.dart';
@@ -58,7 +59,11 @@ class AarivaApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => AuthProvider()),
+        ChangeNotifierProvider(create: (_) {
+          final auth = AuthProvider();
+          auth.loadLocale();
+          return auth;
+        }),
         ChangeNotifierProvider(create: (_) => ProductProvider()),
         ChangeNotifierProvider(create: (_) => CartProvider()),
         ChangeNotifierProvider(create: (_) => WishlistProvider()),
@@ -67,6 +72,7 @@ class AarivaApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => CategoryProvider()),
         ChangeNotifierProvider(create: (_) => MenuProvider()),
         ChangeNotifierProvider(create: (_) => ShippingProvider()),
+        ChangeNotifierProvider(create: (_) => AttendanceProvider()),
         ChangeNotifierProvider(create: (_) => ThemeModeProvider()),
       ],
       child: Consumer<ThemeModeProvider>(

@@ -20,6 +20,7 @@ import 'my_refunds_screen.dart';
 import 'my_cards_screen.dart';
 import 'edit_profile_screen.dart';
 import 'change_password_screen.dart';
+import '../attendance/attendance_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -97,6 +98,7 @@ class ProfileScreen extends StatelessWidget {
             child: Column(
               children: [
                 _ProfileTile(icon: Icons.receipt_long_outlined, title: 'My Orders', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyOrdersScreen()))),
+                _ProfileTile(icon: Icons.event_available_outlined, title: 'Attendance Records', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AttendanceScreen()))),
                 _ProfileTile(icon: Icons.favorite_outline, title: 'Wishlist', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WishlistScreen()))),
                 _ProfileTile(icon: Icons.location_on_outlined, title: 'Addresses', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AddressesScreen()))),
                 const Divider(height: 1, indent: 16, endIndent: 16),

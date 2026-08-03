@@ -4,6 +4,7 @@ class User {
   final String email;
   final String phone;
   final String? avatar;
+  final String? employeeId;
 
   User({
     required this.id,
@@ -11,5 +12,6 @@ class User {
     required this.email,
     this.phone = '',
     this.avatar,
+    this.employeeId,
   });
 }

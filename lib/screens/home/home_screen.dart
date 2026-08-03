@@ -218,6 +218,7 @@ class _HomeScreenState extends State<HomeScreen> {
         itemBuilder: (context, index) {
           final category = categories[index];
           return _CategoryItem(
+            imageUrl: category.image,
             icon: _iconForCategory(category.name),
             label: category.name,
             colorScheme: colorScheme,
@@ -237,6 +238,9 @@ class _HomeScreenState extends State<HomeScreen> {
     for (final cat in _categoryProducts) {
       final products = _homeService.parseProducts(cat['products'] as List<dynamic>?);
       if (products.isEmpty) continue;
+      final catImage = cat['image'] is String
+          ? cat['image'] as String
+          : (cat['category_image'] is String ? cat['category_image'] as String : null);
       widgets.add(
         _buildProductSection(
           cat['name'] is String ? cat['name'] as String : 'Products',
@@ -244,13 +248,14 @@ class _HomeScreenState extends State<HomeScreen> {
           context,
           theme,
           colorScheme,
+          imageUrl: catImage,
         ),
       );
     }
     return widgets;
   }
 
-  Widget _buildProductSection(String title, List<Product> products, BuildContext context, ThemeData theme, ColorScheme colorScheme, {bool isDeal = false}) {
+  Widget _buildProductSection(String title, List<Product> products, BuildContext context, ThemeData theme, ColorScheme colorScheme, {bool isDeal = false, String? imageUrl}) {
     return SliverToBoxAdapter(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -268,6 +273,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         margin: const EdgeInsets.only(right: 8),
                         decoration: BoxDecoration(color: colorScheme.error, borderRadius: BorderRadius.circular(4)),
                         child: Text('DEAL', style: TextStyle(color: colorScheme.onError, fontSize: 10, fontWeight: FontWeight.w700)),
+                      ),
+                    if (imageUrl != null && imageUrl.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: Image.network(imageUrl, width: 28, height: 28, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+                        ),
                       ),
                     Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                   ],
@@ -326,6 +339,13 @@ class _HomeScreenState extends State<HomeScreen> {
               runSpacing: 8,
               children: _menu.map((item) {
                 final name = item['name'] is String ? item['name'] as String : '';
+                final image = item['image'] is String ? item['image'] as String : null;
+                final itemIcon = image != null && image.isNotEmpty
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: Image.network(image, width: 18, height: 18, fit: BoxFit.cover, errorBuilder: (_, _, _) => Icon(_iconForCategory(name), size: 16, color: colorScheme.primary)),
+                      )
+                    : Icon(_iconForCategory(name), size: 16, color: colorScheme.primary);
                 return InkWell(
                   onTap: () {
                     final category = context.read<CategoryProvider>().getCategoryByName(name);
@@ -346,7 +366,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(_iconForCategory(name), size: 16, color: colorScheme.primary),
+                        itemIcon,
                         const SizedBox(width: 6),
                         Text(name, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500)),
                       ],
@@ -370,12 +390,14 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _CategoryItem extends StatelessWidget {
+  final String? imageUrl;
   final IconData icon;
   final String label;
   final ColorScheme colorScheme;
   final VoidCallback onTap;
 
   const _CategoryItem({
+    this.imageUrl,
     required this.icon,
     required this.label,
     required this.colorScheme,
@@ -397,7 +419,12 @@ class _CategoryItem extends StatelessWidget {
               color: colorScheme.primaryContainer,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Icon(icon, color: colorScheme.onPrimaryContainer, size: 26),
+            child: imageUrl != null && imageUrl!.isNotEmpty
+                ? ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.network(imageUrl!, width: 56, height: 56, fit: BoxFit.cover, errorBuilder: (_, _, _) => Icon(icon, color: colorScheme.onPrimaryContainer, size: 26)),
+                  )
+                : Icon(icon, color: colorScheme.onPrimaryContainer, size: 26),
           ),
           const SizedBox(height: 6),
           Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: colorScheme.onSurface), textAlign: TextAlign.center),

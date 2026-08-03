@@ -1,9 +1,28 @@
 import 'package:intl/intl.dart';
+import '../models/app_locale.dart';
+import '../data/locales.dart';
 
 String formatCurrency(double amount, {String currency = 'NPR'}) {
-  final symbol = currency == 'NPR' ? 'Rs.' : '\$';
+  final symbol = _currencySymbol(currency);
   final format = NumberFormat.currency(symbol: symbol, decimalDigits: 2);
   return format.format(amount);
+}
+
+String _currencySymbol(String code) {
+  final currencies = AppLocales.currencies;
+  for (final c in currencies) {
+    if (c.code == code) return c.symbol;
+  }
+  return code == 'NPR' ? 'Rs.' : '\$';
+}
+
+String formatAmount(double amount, CurrencyInfo currency) {
+  final format = NumberFormat.currency(symbol: currency.symbol, decimalDigits: 2);
+  return format.format(amount);
+}
+
+String localeFormatCurrency(double amount, LocaleInfo locale) {
+  return formatAmount(amount, locale.currency);
 }
 
 String formatDate(DateTime date) {
