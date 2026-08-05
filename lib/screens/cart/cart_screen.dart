@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/cart_provider.dart';
+import '../../providers/auth_provider.dart';
 import '../../widgets/cart_item_widget.dart';
 import '../../widgets/skeleton.dart';
 import '../../utils/helpers.dart';
+import '../../widgets/login_prompt_sheet.dart';
 import '../checkout/checkout_screen.dart';
 
 class CartScreen extends StatelessWidget {
@@ -80,14 +82,23 @@ class CartScreen extends StatelessWidget {
                       const Divider(height: 24),
                       _SummaryRow(label: 'Total', amount: cart.total, colorScheme: colorScheme, theme: theme, isBold: true),
                       const SizedBox(height: 16),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 52,
-                        child: FilledButton(
-                          onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CheckoutScreen())),
-                          child: Text('Checkout - ${formatCurrency(cart.total)}', style: const TextStyle(fontSize: 16)),
-                        ),
-                      ),
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: FilledButton(
+                  onPressed: () {
+                    final auth = context.read<AuthProvider>();
+                    if (!auth.isLoggedIn) {
+                      requireAuth(context, () {
+                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CheckoutScreen()));
+                      });
+                      return;
+                    }
+                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CheckoutScreen()));
+                  },
+                  child: Text('Checkout - ${formatCurrency(cart.total)}', style: const TextStyle(fontSize: 16)),
+                ),
+              ),
                     ],
                   ),
                 ),

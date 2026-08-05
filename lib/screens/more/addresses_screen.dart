@@ -81,7 +81,9 @@ class AddressesScreen extends StatelessWidget {
                   ),
                   title: Row(
                     children: [
-                      Text(address.name),
+                      Flexible(
+                        child: Text(address.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      ),
                       if (address.isDefault)
                         Container(
                           margin: const EdgeInsets.only(left: 8),

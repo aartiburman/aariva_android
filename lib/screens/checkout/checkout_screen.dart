@@ -9,6 +9,7 @@ import '../../models/cart_item.dart';
 import '../../services/product_service.dart';
 import '../../utils/helpers.dart';
 import '../../screens/app_shell.dart';
+import '../../widgets/login_prompt_sheet.dart';
 
 class CheckoutScreen extends StatefulWidget {
   final CartItem? buyNowItem;
@@ -38,9 +39,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   double get _total => (_subtotal + _shipping - _couponDiscount).clamp(0, double.infinity);
 
   Future<void> _placeOrder(Address address) async {
+    final auth = context.read<AuthProvider>();
+    if (!auth.isLoggedIn) {
+      requireAuth(context, () => _placeOrder(address));
+      return;
+    }
     setState(() => _isPlacing = true);
     final orders = context.read<OrderProvider>();
-    final auth = context.read<AuthProvider>();
     final email = auth.user?.email ?? '';
     final ok = widget.buyNowItem != null
         ? await orders.buyNow(address, widget.buyNowItem!, email: email)
@@ -235,7 +240,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             children: [
                               Icon(Icons.check_circle, color: Colors.green, size: 20),
                               const SizedBox(width: 8),
-                              Text(_appliedCouponCode!, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+                              Flexible(
+                                child: Text(_appliedCouponCode!, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis),
+                              ),
                               const SizedBox(width: 8),
                               Text('(${formatCurrency(_couponDiscount)} off)', style: TextStyle(fontSize: 12, color: Colors.green)),
                             ],

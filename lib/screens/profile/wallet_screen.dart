@@ -168,7 +168,7 @@ class _WalletScreenState extends State<WalletScreen> {
                       color: isCredit ? Colors.green : colorScheme.error,
                     ),
                   ),
-                  title: Text(description.isNotEmpty ? description : (isCredit ? 'Credit' : 'Debit'), style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),
+                  title: Text(description.isNotEmpty ? description : (isCredit ? 'Credit' : 'Debit'), style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500), maxLines: 1, overflow: TextOverflow.ellipsis),
                   subtitle: dateStr.isNotEmpty ? Text(dateStr, style: theme.textTheme.bodySmall) : null,
                   trailing: Text(
                     '${isCredit ? '+' : '-'}${formatCurrency(txnAmount, currency: _currency)}',

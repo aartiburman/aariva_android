@@ -3,12 +3,14 @@ import 'api_service.dart';
 class AuthService {
   final ApiService _api = ApiService();
 
-  Future<Map<String, dynamic>> login(String emailOrPhone, String password, {String lang = 'en', String ipAddress = ''}) async {
+  Future<Map<String, dynamic>> login(String emailOrPhone, String password, {String lang = 'en', String ipAddress = '', String deviceToken = '', String deviceType = 'android'}) async {
     final response = await _api.post('/userlogin', body: {
       'email_or_phone': emailOrPhone,
       'password': password,
       'lang': lang,
       'ip_address': ipAddress,
+      'device_token': deviceToken,
+      'device_type': deviceType,
     });
     return response;
   }

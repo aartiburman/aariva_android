@@ -4,6 +4,7 @@ import '../models/user.dart';
 import '../models/app_locale.dart';
 import '../services/auth_service.dart';
 import '../services/api_service.dart';
+import '../services/notification_service.dart';
 import '../data/locales.dart';
 
 class AuthProvider extends ChangeNotifier {
@@ -12,6 +13,7 @@ class AuthProvider extends ChangeNotifier {
 
   User? _user;
   bool _isLoading = false;
+  bool _isCheckingAuth = false;
   String? _error;
   String? _userId;
   String? _employeeId;
@@ -21,6 +23,7 @@ class AuthProvider extends ChangeNotifier {
   User? get user => _user;
   bool get isLoggedIn => _user != null;
   bool get isLoading => _isLoading;
+  bool get isCheckingAuth => _isCheckingAuth;
   String? get error => _error;
   String? get userId => _userId;
   String? get employeeId => _employeeId;
@@ -86,10 +89,12 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
+      final deviceToken = await NotificationService().getDeviceToken();
       final response = await _authService.login(
         emailOrPhone,
         password,
         lang: _locale.langParam,
+        deviceToken: deviceToken,
       );
       final prefs = await SharedPreferences.getInstance();
 
@@ -215,6 +220,9 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> checkAuth() async {
+    _isCheckingAuth = true;
+    notifyListeners();
+
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('auth_token');
     final email = prefs.getString('user_email');
@@ -255,7 +263,9 @@ class AuthProvider extends ChangeNotifier {
             ? User(id: savedUserId ?? '1', name: 'User', email: email, employeeId: savedEmployeeId)
             : null;
       }
-      notifyListeners();
     }
+
+    _isCheckingAuth = false;
+    notifyListeners();
   }
 }

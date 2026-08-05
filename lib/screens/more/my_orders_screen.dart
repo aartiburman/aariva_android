@@ -53,7 +53,9 @@ class MyOrdersScreen extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(order.id, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
+                            Flexible(
+                              child: Text(order.id, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold), maxLines: 1, overflow: TextOverflow.ellipsis),
+                            ),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                               decoration: BoxDecoration(

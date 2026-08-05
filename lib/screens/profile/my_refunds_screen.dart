@@ -146,7 +146,9 @@ class _MyRefundsScreenState extends State<MyRefundsScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Order #$orderId', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
+                      Flexible(
+                        child: Text('Order #$orderId', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold), maxLines: 1, overflow: TextOverflow.ellipsis),
+                      ),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(

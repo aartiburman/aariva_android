@@ -111,12 +111,16 @@ class _BannerCarouselState extends State<BannerCarousel> {
                       Text(
                         banner['title'] is String ? banner['title'] as String : 'Special Offer',
                         style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold, shadows: [Shadow(blurRadius: 6, color: Colors.black54)]),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
                       if (banner['description'] is String && (banner['description'] as String).isNotEmpty) ...[
                         const SizedBox(height: 4),
                         Text(
                           banner['description'] as String,
                           style: const TextStyle(color: Colors.white, fontSize: 14, shadows: [Shadow(blurRadius: 6, color: Colors.black54)]),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ],

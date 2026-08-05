@@ -12,14 +12,15 @@ import 'providers/category_provider.dart';
 import 'providers/menu_provider.dart';
 import 'providers/shipping_provider.dart';
 import 'providers/attendance_provider.dart';
-import 'screens/login_screen.dart';
+import 'services/notification_service.dart';
 import 'screens/app_shell.dart';
 import 'screens/more/addresses_screen.dart';
 import 'screens/more/address_form_screen.dart';
 import 'models/address.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await NotificationService().initialize();
   runApp(const AarivaApp());
 }
 
@@ -62,6 +63,7 @@ class AarivaApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) {
           final auth = AuthProvider();
           auth.loadLocale();
+          auth.checkAuth();
           return auth;
         }),
         ChangeNotifierProvider(create: (_) => ProductProvider()),
@@ -104,6 +106,13 @@ class AuthGate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
-    return auth.isLoggedIn ? const AppShell() : const LoginScreen();
+    if (auth.isCheckingAuth) {
+      return const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+    return const AppShell();
   }
 }

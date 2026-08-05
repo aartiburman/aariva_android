@@ -6,6 +6,9 @@ import '../../models/address.dart';
 import '../../providers/shipping_provider.dart';
 import '../../services/home_service.dart';
 
+const Color _cyanAccent = Color(0xFF00BCD4);
+const Color _cyanLight = Color(0xFFB2EBF2);
+
 class AddressFormScreen extends StatefulWidget {
   final Address? address;
   const AddressFormScreen({super.key, this.address});
@@ -83,6 +86,15 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
           if (match.isNotEmpty) {
             _selectedCountry = match.first;
             await _loadStates(_id(_selectedCountry!['id']));
+          }
+        } else if (_selectedCountry == null) {
+          final india = countries.where((c) {
+            final name = (c['name']?.toString() ?? '').toLowerCase();
+            return name == 'india' || name == 'भारत';
+          }).toList();
+          if (india.isNotEmpty) {
+            _selectedCountry = india.first;
+            await _loadStates(_id(india.first['id']));
           }
         }
       }
@@ -296,53 +308,52 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    DropdownButtonFormField<Map<String, dynamic>>(
-                      value: _selectedCountry,
-                      decoration: const InputDecoration(labelText: 'Country', prefixIcon: Icon(Icons.public)),
-                      hint: const Text('Select country'),
-                      items: _countries
-                          .map((c) => DropdownMenuItem(value: c, child: Text(c['name']?.toString() ?? _id(c['id']))))
-                          .toList(),
-                      onChanged: (value) {
+                    _SearchableLocationField(
+                      label: 'Country',
+                      icon: Icons.public,
+                      selected: _selectedCountry,
+                      items: _countries,
+                      hint: 'Select country',
+                      enabled: true,
+                      onSelected: (result) {
                         setState(() {
-                          _selectedCountry = value;
+                          _selectedCountry = result;
                           _selectedState = null;
                           _selectedCity = null;
                           _states = [];
                           _cities = [];
                         });
-                        _loadStates(_id(value!['id']));
+                        _loadStates(_id(result['id']));
                       },
-                      validator: (v) => v == null ? 'Required' : null,
                     ),
                     const SizedBox(height: 16),
-                    DropdownButtonFormField<Map<String, dynamic>>(
-                      value: _selectedState,
-                      decoration: const InputDecoration(labelText: 'State', prefixIcon: Icon(Icons.map_outlined)),
-                      hint: const Text('Select state'),
-                      items: _states
-                          .map((s) => DropdownMenuItem(value: s, child: Text(s['name']?.toString() ?? _id(s['id']))))
-                          .toList(),
-                      onChanged: (value) {
+                    _SearchableLocationField(
+                      label: 'State',
+                      icon: Icons.map_outlined,
+                      selected: _selectedState,
+                      items: _states,
+                      hint: _states.isEmpty ? 'Select country first' : 'Select state',
+                      enabled: _selectedCountry != null,
+                      onSelected: (result) {
                         setState(() {
-                          _selectedState = value;
+                          _selectedState = result;
                           _selectedCity = null;
                           _cities = [];
                         });
-                        _loadCities(_id(value!['id']));
+                        _loadCities(_id(result['id']));
                       },
-                      validator: (v) => v == null ? 'Required' : null,
                     ),
                     const SizedBox(height: 16),
-                    DropdownButtonFormField<Map<String, dynamic>>(
-                      value: _selectedCity,
-                      decoration: const InputDecoration(labelText: 'City', prefixIcon: Icon(Icons.location_city_outlined)),
-                      hint: const Text('Select city'),
-                      items: _cities
-                          .map((c) => DropdownMenuItem(value: c, child: Text(c['name']?.toString() ?? _id(c['id']))))
-                          .toList(),
-                      onChanged: (value) => setState(() => _selectedCity = value),
-                      validator: (v) => v == null ? 'Required' : null,
+                    _SearchableLocationField(
+                      label: 'City',
+                      icon: Icons.location_city_outlined,
+                      selected: _selectedCity,
+                      items: _cities,
+                      hint: _cities.isEmpty ? 'Select state first' : 'Select city',
+                      enabled: _selectedState != null,
+                      onSelected: (result) {
+                        setState(() => _selectedCity = result);
+                      },
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
@@ -373,6 +384,251 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
                 ),
               ),
             ),
+    );
+  }
+
+}
+
+class _SearchableLocationField extends StatefulWidget {
+  final String label;
+  final IconData icon;
+  final Map<String, dynamic>? selected;
+  final List<Map<String, dynamic>> items;
+  final String hint;
+  final bool enabled;
+  final ValueChanged<Map<String, dynamic>> onSelected;
+
+  const _SearchableLocationField({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.items,
+    required this.hint,
+    required this.onSelected,
+    this.enabled = true,
+  });
+
+  @override
+  State<_SearchableLocationField> createState() => _SearchableLocationFieldState();
+}
+
+class _SearchableLocationFieldState extends State<_SearchableLocationField> {
+  bool _isOpen = false;
+  final _searchController = TextEditingController();
+  final _focusNode = FocusNode();
+  final _layerLink = LayerLink();
+  OverlayEntry? _overlayEntry;
+  final GlobalKey _fieldKey = GlobalKey();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _focusNode.dispose();
+    _removeOverlay();
+    super.dispose();
+  }
+
+  void _removeOverlay() {
+    _overlayEntry?.remove();
+    _overlayEntry = null;
+  }
+
+  void _toggle() {
+    if (!widget.enabled) return;
+    if (_isOpen) {
+      _removeOverlay();
+      setState(() => _isOpen = false);
+      _focusNode.unfocus();
+    } else {
+      setState(() => _isOpen = true);
+      _searchController.clear();
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showOverlay());
+      _focusNode.requestFocus();
+    }
+  }
+
+  void _showOverlay() {
+    _removeOverlay();
+    final renderBox = _fieldKey.currentContext?.findRenderObject() as RenderBox?;
+    if (renderBox == null) return;
+    final size = renderBox.size;
+
+    _overlayEntry = OverlayEntry(
+      builder: (ctx) => Positioned(
+        width: size.width,
+        child: CompositedTransformFollower(
+          link: _layerLink,
+          showWhenUnlinked: false,
+          offset: Offset(0, size.height + 4),
+          child: Material(
+            elevation: 4,
+            borderRadius: BorderRadius.circular(14),
+            color: Theme.of(ctx).colorScheme.surface,
+            child: _SearchableDropdownList(
+              items: widget.items,
+              selected: widget.selected,
+              searchController: _searchController,
+              onSelected: (item) {
+                _removeOverlay();
+                setState(() => _isOpen = false);
+                _focusNode.unfocus();
+                widget.onSelected(item);
+              },
+              onClose: () {
+                _removeOverlay();
+                setState(() => _isOpen = false);
+                _focusNode.unfocus();
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    Overlay.of(context).insert(_overlayEntry!);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final displayName = widget.selected != null ? (widget.selected!['name']?.toString() ?? '') : '';
+
+    return CompositedTransformTarget(
+      link: _layerLink,
+      child: GestureDetector(
+        onTap: _toggle,
+        child: InputDecorator(
+          key: _fieldKey,
+          isFocused: _isOpen,
+          decoration: InputDecoration(
+            labelText: widget.label,
+            prefixIcon: Icon(widget.icon, color: _isOpen ? _cyanAccent : null),
+            suffixIcon: Icon(
+              _isOpen ? Icons.arrow_drop_up : Icons.arrow_drop_down,
+              color: _cyanAccent,
+            ),
+            filled: true,
+            fillColor: widget.enabled ? null : colorScheme.surfaceContainerHighest,
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: _cyanAccent, width: 2),
+            ),
+          ),
+          child: Text(
+            displayName.isNotEmpty ? displayName : widget.hint,
+            style: TextStyle(
+              color: displayName.isNotEmpty ? theme.textTheme.bodyLarge?.color : colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SearchableDropdownList extends StatefulWidget {
+  final List<Map<String, dynamic>> items;
+  final Map<String, dynamic>? selected;
+  final TextEditingController searchController;
+  final ValueChanged<Map<String, dynamic>> onSelected;
+  final VoidCallback onClose;
+
+  const _SearchableDropdownList({
+    required this.items,
+    required this.selected,
+    required this.searchController,
+    required this.onSelected,
+    required this.onClose,
+  });
+
+  @override
+  State<_SearchableDropdownList> createState() => _SearchableDropdownListState();
+}
+
+class _SearchableDropdownListState extends State<_SearchableDropdownList> {
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final filtered = _query.isEmpty
+        ? widget.items
+        : widget.items.where((item) {
+            final name = (item['name']?.toString() ?? '').toLowerCase();
+            return name.contains(_query.toLowerCase());
+          }).toList();
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 12, 8, 4),
+          child: TextField(
+            controller: widget.searchController,
+            autofocus: true,
+            style: theme.textTheme.bodyMedium,
+            decoration: InputDecoration(
+              hintText: 'Search...',
+              prefixIcon: const Icon(Icons.search, size: 20),
+              suffixIcon: _query.isNotEmpty
+                  ? IconButton(
+                      onPressed: () {
+                        widget.searchController.clear();
+                        setState(() => _query = '');
+                      },
+                      icon: const Icon(Icons.clear, size: 18),
+                    )
+                  : null,
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              filled: true,
+              fillColor: colorScheme.surfaceContainerHighest,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide.none,
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(color: _cyanAccent, width: 1.5),
+              ),
+            ),
+            onChanged: (v) => setState(() => _query = v),
+          ),
+        ),
+        const SizedBox(height: 4),
+        if (filtered.isEmpty)
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Text('No results found', style: theme.textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant)),
+          )
+        else
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 220),
+            child: ListView.builder(
+              shrinkWrap: true,
+              padding: const EdgeInsets.only(bottom: 8),
+              itemCount: filtered.length,
+              itemBuilder: (ctx, index) {
+                final item = filtered[index];
+                final name = item['name']?.toString() ?? '';
+                final isSelected = widget.selected != null &&
+                    item['id']?.toString() == widget.selected!['id']?.toString();
+                return ListTile(
+                  dense: true,
+                  visualDensity: const VisualDensity(vertical: -1),
+                  leading: isSelected
+                      ? const Icon(Icons.check_circle, color: _cyanAccent, size: 20)
+                      : Icon(Icons.circle_outlined, color: colorScheme.onSurfaceVariant.withAlpha(120), size: 20),
+                  title: Text(name, style: theme.textTheme.bodyMedium),
+                  selected: isSelected,
+                  selectedTileColor: _cyanLight.withAlpha(60),
+                  onTap: () => widget.onSelected(item),
+                );
+              },
+            ),
+          ),
+      ],
     );
   }
 }

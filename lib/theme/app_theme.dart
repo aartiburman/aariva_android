@@ -5,6 +5,10 @@ class AppTheme {
   static const Color gold = Color(0xFFFFB300);
   static const Color goldDark = Color(0xFFC98A00);
   static const Color goldLight = Color(0xFFFFE54C);
+  static const Color cyan = Color(0xFF00BCD4);
+  static const Color cyanDark = Color(0xFF0097A7);
+  static const Color cyanLight = Color(0xFFB2EBF2);
+  static const Color darkTeal = Color(0xFF1F5C6D);
   static const Color black = Color(0xFF1A1A1A);
   static const Color blackLight = Color(0xFF2C2C2C);
 
@@ -32,16 +36,16 @@ class AppTheme {
   static ThemeData light() {
     final colorScheme = ColorScheme(
       brightness: Brightness.light,
-      primary: gold,
-      onPrimary: black,
-      primaryContainer: goldLight,
-      onPrimaryContainer: const Color(0xFF3E2E00),
+      primary: cyan,
+      onPrimary: Colors.white,
+      primaryContainer: cyanLight,
+      onPrimaryContainer: const Color(0xFF00363A),
       secondary: black,
       onSecondary: Colors.white,
       secondaryContainer: const Color(0xFFE0E0E0),
       onSecondaryContainer: black,
-      tertiary: goldDark,
-      onTertiary: black,
+      tertiary: cyanDark,
+      onTertiary: Colors.white,
       surface: Colors.white,
       onSurface: black,
       surfaceContainerHighest: const Color(0xFFF5F5F5),
@@ -56,15 +60,15 @@ class AppTheme {
   static ThemeData dark() {
     final colorScheme = ColorScheme(
       brightness: Brightness.dark,
-      primary: gold,
-      onPrimary: black,
-      primaryContainer: const Color(0xFF5A4200),
-      onPrimaryContainer: goldLight,
+      primary: cyan,
+      onPrimary: Colors.white,
+      primaryContainer: const Color(0xFF004D54),
+      onPrimaryContainer: cyanLight,
       secondary: Colors.white,
       onSecondary: black,
       secondaryContainer: const Color(0xFF3A3A3A),
       onSecondaryContainer: Colors.white,
-      tertiary: goldLight,
+      tertiary: cyanLight,
       onTertiary: black,
       surface: const Color(0xFF121212),
       onSurface: Colors.white,
@@ -164,7 +168,7 @@ class AppTheme {
         backgroundColor: isDark ? colorScheme.surfaceContainerHighest : blackLight,
         contentTextStyle: GoogleFonts.poppins(color: isDark ? colorScheme.onSurface : Colors.white, fontSize: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        actionTextColor: goldLight,
+        actionTextColor: cyanLight,
       ),
       dialogTheme: DialogThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),

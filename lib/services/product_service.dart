@@ -113,10 +113,20 @@ class ProductService {
     }
 
     List<String> extractSizes() {
-      final rootSizes = (json['sizes'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [];
+      List<String> parseSizeString(dynamic val) {
+        if (val is List) return val.map((e) => e.toString()).where((e) => e.isNotEmpty).toList();
+        if (val is String && val.isNotEmpty) return val.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+        return [];
+      }
+      
+      final rootSizes = parseSizeString(json['sizes']);
       if (rootSizes.isNotEmpty) return rootSizes;
+      
+      final rootSize = parseSizeString(json['size']);
+      if (rootSize.isNotEmpty) return rootSize;
+
       for (final v in variants) {
-        final variantSizes = (v['size'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [];
+        final variantSizes = parseSizeString(v['size'] ?? v['sizes']);
         if (variantSizes.isNotEmpty) return variantSizes;
       }
       return [];
@@ -132,7 +142,12 @@ class ProductService {
     List<ProductVariant> parseVariants() {
       if (variants.isEmpty) return [];
       return variants.map((v) {
-        final variantSizes = (v['size'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [];
+        List<String> parseSize(dynamic val) {
+          if (val is List) return val.map((e) => e.toString()).where((e) => e.isNotEmpty).toList();
+          if (val is String && val.isNotEmpty) return val.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+          return [];
+        }
+        final variantSizes = parseSize(v['size'] ?? v['sizes']);
         List<String> extractVariantImages() {
           final urls = <String>[];
           final rawImages = v['images'];

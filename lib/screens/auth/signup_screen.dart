@@ -249,11 +249,15 @@ class _LocaleSelector extends StatelessWidget {
             children: [
               Icon(Icons.currency_exchange, size: 18, color: colorScheme.onSurfaceVariant),
               const SizedBox(width: 6),
-              Text(
-                '${auth.locale.currency.symbol} ${auth.locale.currency.code} - ${auth.locale.currency.name}',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w500,
+              Flexible(
+                child: Text(
+                  '${auth.locale.currency.symbol} ${auth.locale.currency.code} - ${auth.locale.currency.name}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],

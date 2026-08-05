@@ -182,7 +182,7 @@ class _AddReviewSheetState extends State<_AddReviewSheet> {
               hintText: 'What did you like or dislike?',
               alignLabelWithHint: true,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.amber.shade400, width: 2)),
+              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF00BCD4), width: 2)),
             ),
           ),
           const SizedBox(height: 24),
@@ -192,7 +192,7 @@ class _AddReviewSheetState extends State<_AddReviewSheet> {
             child: FilledButton(
               onPressed: _submitting ? null : _submit,
               style: FilledButton.styleFrom(
-                backgroundColor: Colors.amber.shade700,
+                backgroundColor: const Color(0xFF00BCD4),
                 disabledBackgroundColor: Colors.grey.shade300,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),

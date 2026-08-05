@@ -154,7 +154,7 @@ class _MyReviewsScreenState extends State<MyReviewsScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(productName, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
+                            Text(productName, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold), maxLines: 1, overflow: TextOverflow.ellipsis),
                             const SizedBox(height: 4),
                             Row(
                               children: List.generate(5, (i) {
@@ -194,7 +194,7 @@ class _MyReviewsScreenState extends State<MyReviewsScreen> {
                   ),
                   if (reviewText.isNotEmpty) ...[
                     const SizedBox(height: 8),
-                    Text(reviewText, style: theme.textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant)),
+                    Text(reviewText, style: theme.textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant), maxLines: 3, overflow: TextOverflow.ellipsis),
                   ],
                   if (date.isNotEmpty) ...[
                     const SizedBox(height: 8),

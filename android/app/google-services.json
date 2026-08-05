@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "517682638610",
+    "project_id": "aariva-11652",
+    "storage_bucket": "aariva-11652.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:517682638610:android:4389835fcaf6877ea30dcb",
+        "android_client_info": {
+          "package_name": "com.aariva.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDaryVznI9oD_1t1swdHR-ob_DNArV9kpo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -13,7 +13,7 @@ import '../../screens/cart/cart_screen.dart';
 import '../../screens/checkout/checkout_screen.dart';
 import '../../utils/helpers.dart';
 import '../../providers/auth_provider.dart';
-import '../auth/signup_screen.dart';
+import '../../widgets/login_prompt_sheet.dart';
 import 'add_review_sheet.dart';
 
 class ProductDetailScreen extends StatefulWidget {
@@ -106,6 +106,17 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 
   void _handleBuyNow(BuildContext context) {
+    final auth = context.read<AuthProvider>();
+    if (!auth.isLoggedIn) {
+      requireAuth(context, () {
+        _navigateToCheckout(context);
+      });
+      return;
+    }
+    _navigateToCheckout(context);
+  }
+
+  void _navigateToCheckout(BuildContext context) {
     final item = CartItem(
       product: _product,
       selectedSize: _selectedSize,
@@ -350,9 +361,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           ),
         ),
         const SizedBox(width: 8),
-        Text('${_formatCount(product.reviewsCount)} Ratings', style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey.shade600)),
-        Container(height: 14, width: 1, color: Colors.grey.shade300, margin: const EdgeInsets.symmetric(horizontal: 8)),
-        Text('${_formatCount(product.reviewsCount)} Reviews', style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey.shade600)),
+        Flexible(
+          child: Text(
+            '${_formatCount(product.reviewsCount)} Ratings & ${_formatCount(product.reviewsCount)} Reviews',
+            style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey.shade600),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
       ],
     );
   }
@@ -361,15 +377,23 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        Text(
-          formatCurrency(product.price, currency: product.currency),
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: colorScheme.primary),
+        Flexible(
+          child: Text(
+            formatCurrency(product.price, currency: product.currency),
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: colorScheme.primary),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
         if (hasDiscount) ...[
           const SizedBox(width: 8),
-          Text(
-            formatCurrency(product.originalPrice, currency: product.currency),
-            style: TextStyle(fontSize: 15, decoration: TextDecoration.lineThrough, color: Colors.grey.shade500),
+          Flexible(
+            child: Text(
+              formatCurrency(product.originalPrice, currency: product.currency),
+              style: TextStyle(fontSize: 15, decoration: TextDecoration.lineThrough, color: Colors.grey.shade500),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
           const SizedBox(width: 8),
           Container(
@@ -587,9 +611,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       width: double.infinity,
       child: OutlinedButton(
         onPressed: () {
-          final userId = context.read<AuthProvider>().userId;
-          if (userId == null) {
-            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SignupScreen()));
+          final auth = context.read<AuthProvider>();
+          if (!auth.isLoggedIn) {
+            requireAuth(context, () {
+              showAddReviewSheet(context, product.id);
+            });
             return;
           }
           showAddReviewSheet(context, product.id);
@@ -597,7 +623,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         style: OutlinedButton.styleFrom(
           padding: const EdgeInsets.symmetric(vertical: 14),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          side: BorderSide(color: Colors.amber.shade300),
+          side: const BorderSide(color: Color(0xFF00BCD4)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,

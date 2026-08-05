@@ -6,7 +6,7 @@ import '../../providers/wishlist_provider.dart';
 import '../../providers/shipping_provider.dart';
 import '../../providers/menu_provider.dart';
 import '../../services/content_service.dart';
-import '../auth/signup_screen.dart';
+import '../../widgets/login_prompt_sheet.dart';
 import '../more/my_orders_screen.dart';
 import '../more/settings_screen.dart';
 import '../more/addresses_screen.dart';
@@ -50,8 +50,8 @@ class ProfileScreen extends StatelessWidget {
                 Text('Access your orders, wishlist & more', style: theme.textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant)),
                 const SizedBox(height: 24),
                 FilledButton(
-                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SignupScreen())),
-                  child: const Text('Sign In / Sign Up'),
+                  onPressed: () => showLoginPrompt(context),
+                  child: const Text('Sign In'),
                 ),
               ],
             ),
